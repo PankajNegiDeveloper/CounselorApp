@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>View Enquiries</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+       body {
+           background: #f4f7fb;
+       }
+
+       .navbar {
+           padding: 18px 0;
+           box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+       }
+
+       .navbar-brand {
+           font-size: 30px;
+           font-weight: bold;
+       }
+
+       .navbar .btn {
+           font-size: 17px;
+           font-weight: 600;
+           padding: 8px 18px;
+       }
+
+       .page-title {
+           text-align: center;
+           margin: 40px 0 30px;
+       }
+
+       .page-title h2 {
+           font-weight: bold;
+           color: #0d6efd;
+       }
+
+       .page-title p {
+           color: #6c757d;
+       }
+
+       .card {
+           border: none;
+           border-radius: 18px;
+           box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+       }
+
+       .card-header {
+           background: #0d6efd;
+           color: #fff;
+           font-size: 20px;
+           font-weight: 600;
+           border-radius: 18px 18px 0 0 !important;
+       }
+
+       .form-select {
+           border-radius: 10px;
+           height: 46px;
+       }
+
+       .table {
+           vertical-align: middle;
+       }
+
+       .table thead {
+           background: #0d6efd;
+           color: #fff;
+       }
+
+       .badge {
+           font-size: 0.9rem;
+           padding: 8px 12px;
+       }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="#"><i class="bi bi-mortarboard-fill"></i> Counsellor Portal</a>
+        <div class="d-flex gap-2">
+            <a href="/dashboard" class="btn btn-light">Dashboard</a>
+            <a href="/enquiry" class="btn btn-light">Add Enquiry</a>
+            <a href="/view-enquiries" class="btn btn-warning">View Enquiries</a>
+            <a href="/logout" class="btn btn-danger">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="page-title">
+        <h2><i class="bi bi-card-list"></i> View Enquiries</h2>
+        <p>Search, filter and manage all your student enquiries.</p>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header"><i class="bi bi-funnel-fill"></i> Filter Enquiries</div>
+        <div class="card-body">
+            <form th:action="@{/filterEnquiries}" th:object="${filter}" method="post">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-3">
+                        <label class="form-label">Class Mode</label>
+                        <select class="form-select" th:field="*{classMode}">
+                            <option value="">All</option>
+                            <option value="Online">Online</option>
+                            <option value="Classroom">Classroom</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Course</label>
+                        <select class="form-select" th:field="*{courseId}">
+                            <option value="">All</option>
+                            <option th:each="course : ${courses}" th:value="${course.courseId}"
+                                    th:text="${course.courseName}"></option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" th:field="*{enquiryStatus}">
+                            <option value="">All</option>
+                            <option value="NEW">NEW</option>
+                            <option value="ENROLLED">ENROLLED</option>
+                            <option value="LOST">LOST</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 d-grid">
+                        <button class="btn btn-primary">
+                            <i class="bi bi-search"></i> Filter
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <i class="bi bi-table"></i> Enquiry List
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Student</th>
+                        <th>Phone</th>
+                        <th>Course</th>
+                        <th>Mode</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="enquiry,loopCounter : ${enquiries}">
+                        <td th:text="${loopCounter.index+1}"></td>
+                        <td th:text="${enquiry.studentName}"></td>
+                        <td th:text="${enquiry.studentPhone}"></td>
+                        <td th:text="${enquiry.course.courseName}"></td>
+                        <td th:text="${enquiry.classMode}"></td>
+
+                        <td>
+
+<span class="badge bg-primary"
+      th:if="${enquiry.enquiryStatus=='NEW'}">NEW</span>
+
+                            <span class="badge bg-success"
+                                  th:if="${enquiry.enquiryStatus=='ENROLLED'}">ENROLLED</span>
+
+                            <span class="badge bg-danger"
+                                  th:if="${enquiry.enquiryStatus=='LOST'}">LOST</span>
+
+                        </td>
+
+                        <td>
+
+                            <a th:href="@{'/editEnquiry?enquiryId='+${enquiry.enquiryId}}"
+                               class="btn btn-sm btn-warning">
+
+                                <i class="bi bi-pencil-square"></i>
+
+                                Edit
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${enquiries.size()==0}">
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                            No enquiries found.
+                        </td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
